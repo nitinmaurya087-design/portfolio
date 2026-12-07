@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { getDb } = require('./db');
+const { queryGet, execRun } = require('./db');
 
 const COOKIE_NAME = 'nm_admin_session';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
@@ -38,7 +38,7 @@ function signToken(payload) {
   return `${data}.${sig}`;
 }
 
-function verifyToken(token) {
+async function verifyToken(token) {
   if (!token || typeof token !== 'string' || !token.includes('.')) return null;
   const [data, sig] = token.split('.');
   const expectedSig = crypto
@@ -52,6 +52,13 @@ function verifyToken(token) {
     const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
     if (!parsed || !parsed.email || typeof parsed.exp !== 'number') return null;
     if (Date.now() > parsed.exp) return null;
+    if (parsed.jti) {
+      const row = await queryGet(
+        'SELECT admin_email, expires_at, revoked FROM sessions WHERE id = ?',
+        [parsed.jti]
+      );
+      if (!row || Number(row.revoked) !== 0 || Date.now() > Number(row.expires_at)) return null;
+    }
     return parsed;
   } catch {
     return null;
@@ -65,68 +72,92 @@ function parseCookies(cookieHeader) {
     const idx = part.indexOf('=');
     if (idx === -1) return;
     const key = part.slice(0, idx).trim();
-    const val = decodeURIComponent(part.slice(idx + 1).trim());
-    out[key] = val;
+    const rawVal = part.slice(idx + 1).trim();
+    try {
+      out[key] = decodeURIComponent(rawVal);
+    } catch {
+      out[key] = rawVal;
+    }
   });
   return out;
 }
 
-function setSessionCookie(res, email) {
-  const token = signToken({ email, exp: Date.now() + SESSION_TTL_MS });
-  const isProd = process.env.NODE_ENV === 'production';
+function getCookieOptions(req) {
+  const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+  const origin = req && req.get ? req.get('origin') : '';
+  const hostOrigin = req && req.get && req.get('host') ? `${req.protocol}://${req.get('host')}` : '';
+  const isCrossOrigin = Boolean(origin && hostOrigin && origin !== hostOrigin);
+  return {
+    httpOnly: true,
+    sameSite: isProd && isCrossOrigin ? 'none' : 'lax',
+    secure: isProd,
+    path: '/'
+  };
+}
+
+async function setSessionCookie(req, res, email) {
+  const jti = crypto.randomBytes(16).toString('hex');
+  const exp = Date.now() + SESSION_TTL_MS;
+  await execRun('DELETE FROM sessions WHERE expires_at < ? OR revoked = 1', [Date.now()]);
+  await execRun('INSERT INTO sessions (id, admin_email, expires_at) VALUES (?, ?, ?)', [
+    jti,
+    email,
+    exp
+  ]);
+  const token = signToken({ jti, email, exp });
   res.cookie(COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: isProd ? 'none' : 'lax',
-    secure: isProd,
-    maxAge: SESSION_TTL_MS,
-    path: '/'
+    ...getCookieOptions(req),
+    maxAge: SESSION_TTL_MS
   });
 }
 
-function clearSessionCookie(res) {
-  const isProd = process.env.NODE_ENV === 'production';
-  res.clearCookie(COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: isProd ? 'none' : 'lax',
-    secure: isProd,
-    path: '/'
-  });
+function clearSessionCookie(req, res) {
+  res.clearCookie(COOKIE_NAME, getCookieOptions(req));
 }
 
-function getAuthenticatedAdmin(req) {
+async function getAuthenticatedAdmin(req) {
   const cookies = parseCookies(req.headers.cookie || '');
   return verifyToken(cookies[COOKIE_NAME]);
 }
 
-function requireAdmin(req, res, next) {
-  const admin = getAuthenticatedAdmin(req);
-  if (!admin) {
-    return res.status(401).json({ ok: false, error: 'Authentication required.' });
+async function revokeSessionFromRequest(req) {
+  const admin = await getAuthenticatedAdmin(req);
+  if (admin && admin.jti) {
+    await execRun('UPDATE sessions SET revoked = 1 WHERE id = ?', [admin.jti]);
   }
-  req.admin = admin;
-  return next();
 }
 
-function seedAdminFromEnv() {
+async function requireAdmin(req, res, next) {
+  try {
+    const admin = await getAuthenticatedAdmin(req);
+    if (!admin) {
+      return res.status(401).json({ ok: false, error: 'Authentication required.' });
+    }
+    req.admin = admin;
+    return next();
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function seedAdminFromEnv() {
   const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD || '';
   if (!email || !password || password.length < 8) return false;
-  const db = getDb();
-  const existing = db.prepare('SELECT id FROM admins WHERE email = ?').get(email);
+  const existing = await queryGet('SELECT id FROM admins WHERE email = ?', [email]);
   const passwordHash = hashPassword(password);
   if (existing) {
-    db.prepare('UPDATE admins SET password_hash = ? WHERE id = ?').run(passwordHash, existing.id);
+    await execRun('UPDATE admins SET password_hash = ? WHERE id = ?', [passwordHash, existing.id]);
   } else {
-    db.prepare('INSERT INTO admins (email, password_hash) VALUES (?, ?)').run(email, passwordHash);
+    await execRun('INSERT INTO admins (email, password_hash) VALUES (?, ?)', [email, passwordHash]);
   }
   return true;
 }
 
-function ensureAdminSeededIfEmpty() {
-  const db = getDb();
-  const countRow = db.prepare('SELECT COUNT(*) AS count FROM admins').get();
-  if (countRow && countRow.count === 0) {
-    seedAdminFromEnv();
+async function ensureAdminSeededIfEmpty() {
+  const countRow = await queryGet('SELECT COUNT(*) AS count FROM admins');
+  if (countRow && Number(countRow.count) === 0) {
+    await seedAdminFromEnv();
   }
 }
 
@@ -136,6 +167,7 @@ module.exports = {
   verifyPassword,
   setSessionCookie,
   clearSessionCookie,
+  revokeSessionFromRequest,
   getAuthenticatedAdmin,
   requireAdmin,
   seedAdminFromEnv,

@@ -285,3 +285,43 @@ test('Database backup via VACUUM INTO passes SQLite integrity check', async () =
   assert.equal(res.integrity_check, 'ok');
   assert.ok(count >= 1);
 });
+
+test('Session is revoked on logout, CSRF cross-site writes are blocked, and malformed JSON returns 400', async () => {
+  const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD })
+  });
+  assert.equal(loginRes.status, 200);
+  const cookie = loginRes.headers.get('set-cookie').split(';')[0];
+
+  const csrfRes = await fetch(`${baseUrl}/api/admin/enquiries/contact/1`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: cookie,
+      'Sec-Fetch-Site': 'cross-site',
+      Origin: 'https://evil.example'
+    },
+    body: JSON.stringify({ status: 'Contacted' })
+  });
+  assert.equal(csrfRes.status, 403);
+
+  const badJsonRes = await fetch(`${baseUrl}/api/contact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{bad-json'
+  });
+  assert.equal(badJsonRes.status, 400);
+
+  const logoutRes = await fetch(`${baseUrl}/api/auth/logout`, {
+    method: 'POST',
+    headers: { Cookie: cookie }
+  });
+  assert.equal(logoutRes.status, 200);
+
+  const reusedRes = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { Cookie: cookie }
+  });
+  assert.equal(reusedRes.status, 401);
+});

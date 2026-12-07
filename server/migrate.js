@@ -1,7 +1,13 @@
 'use strict';
 
 require('dotenv').config();
-const { runMigrations } = require('./db');
+const { runMigrations, closeDb } = require('./db');
 
-runMigrations();
-console.log('Database migrations applied successfully.');
+(async () => {
+  try {
+    await runMigrations();
+    console.log('Database migrations applied successfully.');
+  } finally {
+    await closeDb();
+  }
+})();
