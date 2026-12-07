@@ -32,12 +32,18 @@ function getSqliteDb() {
 function getPgPool() {
   if (pgPool) return pgPool;
   const { Pool } = require('pg');
-  const connStr = process.env.DATABASE_URL;
-  const needsSsl = !/localhost|127\.0\.0\.1/.test(connStr);
+  const rawConn = (process.env.DATABASE_URL || '').trim();
+  const needsSsl = !/localhost|127\.0\.0\.1/.test(rawConn);
+  const cleanConn = rawConn.replace(/([?&])sslmode=[^&]*(&|$)/i, '$1').replace(/[?&]$/, '');
   pgPool = new Pool({
-    connectionString: connStr,
+    connectionString: cleanConn,
     ssl: needsSsl ? { rejectUnauthorized: false } : false,
-    max: 5
+    max: 5,
+    connectionTimeoutMillis: 10000,
+    idleTimeoutMillis: 15000
+  });
+  pgPool.on('error', () => {
+    pgPool = null;
   });
   return pgPool;
 }
@@ -218,7 +224,11 @@ async function runMigrations() {
       CREATE INDEX IF NOT EXISTS idx_analytics_type ON analytics_events(event_type, project_name);
       CREATE INDEX IF NOT EXISTS idx_sessions_exp ON sessions(expires_at);
     `);
-  })();
+  })().catch((err) => {
+    migrationsPromise = null;
+    pgPool = null;
+    throw err;
+  });
   return migrationsPromise;
 }
 
