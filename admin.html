@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Portfolio Admin — Nitin Maurya</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#18191b;--bg2:#202224;--fg:#ece8e0;--mute:#9a9ca0;--line:#34363a;--brass:#c9a35e;--err:#e07a6a;--ok:#6fcf97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:28px clamp(16px,4vw,48px)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:28px}
+h1{margin:0;font:400 clamp(28px,4vw,42px)/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--fg);padding:9px 16px;border-radius:999px;font:700 13px/1 Archivo,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--brass);color:var(--brass)}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:var(--bg)}
+.btn.primary:hover{opacity:.9;color:var(--bg)}
+.btn.danger{border-color:rgba(224,122,106,.45);color:var(--err)}
+.btn.danger:hover{background:var(--err);color:var(--bg)}
+.login-box{max-width:420px;margin:64px auto;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:32px}
+.login-box h2{margin:0 0 8px;font:400 28px/1 Anton,sans-serif;text-transform:uppercase}
+.login-box p{margin:0 0 22px;color:var(--mute);font-size:14px}
+.field{display:grid;gap:6px;margin-bottom:16px}
+.field label{font:700 13px Archivo,sans-serif;color:var(--mute)}
+.field input{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:400 15px Archivo,sans-serif}
+.field input:focus{outline:2px solid var(--brass);outline-offset:1px}
+.msg{min-height:20px;font-size:13px;margin-top:10px;color:var(--err)}
+.msg.ok{color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:24px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stat span{display:block;font:600 11px/1 "JetBrains Mono",monospace;text-transform:uppercase;color:var(--mute);letter-spacing:.08em}
+.stat strong{display:block;margin-top:8px;font:400 34px/1 Anton,sans-serif;color:var(--fg)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tab{appearance:none;border:1px solid var(--line);background:transparent;color:var(--mute);padding:9px 16px;border-radius:999px;font:700 13px/1 Archivo,sans-serif;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px/1.2 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);background:rgba(0,0,0,.2)}
+tr:last-child td{border-bottom:0}
+select.status{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:600 12px Archivo,sans-serif}
+.empty{padding:36px;text-align:center;color:var(--mute)}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font:600 11px "JetBrains Mono",monospace;border:1px solid var(--line);color:var(--brass)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Portfolio Admin</h1>
+      <div class="sub" id="admin-sub">Private enquiry &amp; analytics management</div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/">← Back to Portfolio</a>
+      <button class="btn" id="refresh-btn" type="button" hidden>Refresh</button>
+      <button class="btn danger" id="logout-btn" type="button" hidden>Log out</button>
+    </div>
+  </header>
+
+  <section id="login-view" class="login-box">
+    <h2>Admin Sign In</h2>
+    <p>Sign in with the credentials configured in your server environment.</p>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="email">Admin Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn primary" type="submit" id="login-submit">Sign In</button>
+      <div class="msg" id="login-msg" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <main id="dash-view" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="tabs" role="tablist" aria-label="Admin sections">
+      <button class="tab" role="tab" data-tab="contacts" aria-selected="true">Contact Enquiries</button>
+      <button class="tab" role="tab" data-tab="collaborations" aria-selected="false">Collaborations</button>
+      <button class="tab" role="tab" data-tab="subscribers" aria-selected="false">Subscribers</button>
+      <button class="tab" role="tab" data-tab="analytics" aria-selected="false">Project Analytics</button>
+    </div>
+    <div class="toolbar">
+      <span class="pill" id="email-pill">Email: Checking…</span>
+      <div class="actions" id="export-actions"></div>
+    </div>
+    <div class="table-wrap" id="panel-content"></div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var loginView = document.getElementById('login-view');
+  var dashView = document.getElementById('dash-view');
+  var loginForm = document.getElementById('login-form');
+  var loginMsg = document.getElementById('login-msg');
+  var loginSubmit = document.getElementById('login-submit');
+  var logoutBtn = document.getElementById('logout-btn');
+  var refreshBtn = document.getElementById('refresh-btn');
+  var adminSub = document.getElementById('admin-sub');
+  var statsEl = document.getElementById('stats');
+  var panelEl = document.getElementById('panel-content');
+  var emailPill = document.getElementById('email-pill');
+  var exportActions = document.getElementById('export-actions');
+  var tabs = [].slice.call(document.querySelectorAll('.tab'));
+
+  var state = { tab: 'contacts', data: null };
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function api(url, opts) {
+    var res = await fetch(url, Object.assign({ credentials: 'include' }, opts || {}));
+    var json = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(json.error || 'Request failed');
+    return json;
+  }
+
+  function showAuth(isAuthed, email) {
+    loginView.hidden = isAuthed;
+    dashView.hidden = !isAuthed;
+    logoutBtn.hidden = !isAuthed;
+    refreshBtn.hidden = !isAuthed;
+    adminSub.textContent = isAuthed
+      ? 'Signed in as ' + email
+      : 'Private enquiry & analytics management';
+  }
+
+  async function loadOverview() {
+    var data = await api('/api/admin/overview');
+    state.data = data;
+    var sum = {};
+    (data.analytics.summary || []).forEach(function (r) { sum[r.event_type] = r.count; });
+    statsEl.innerHTML =
+      '<div class="stat"><span>Contact Enquiries</span><strong>' + esc(data.counts.contacts) + '</strong></div>' +
+      '<div class="stat"><span>Collaborations</span><strong>' + esc(data.counts.collaborations) + '</strong></div>' +
+      '<div class="stat"><span>Subscribers</span><strong>' + esc(data.counts.subscribers) + '</strong></div>' +
+      '<div class="stat"><span>Project Views</span><strong>' + esc(sum.project_view || 0) + '</strong></div>' +
+      '<div class="stat"><span>Demo + GitHub Clicks</span><strong>' + esc((sum.demo_click || 0) + (sum.github_click || 0)) + '</strong></div>';
+    emailPill.textContent = data.emailConfigured
+      ? 'Email Notifications: Configured'
+      : 'Email Notifications: Not configured (SMTP env missing)';
+    renderTab();
+  }
+
+  function statusSelect(type, id, curr) {
+    return ['New', 'Contacted', 'Completed']
+      .map(function (s) {
+        return '<option value="' + s + '"' + (s === curr ? ' selected' : '') + '>' + s + '</option>';
+      })
+      .join('');
+  }
+
+  function renderTab() {
+    if (!state.data) return;
+    var tab = state.tab;
+    exportActions.innerHTML = '';
+    if (tab === 'contacts' || tab === 'collaborations' || tab === 'subscribers') {
+      exportActions.innerHTML = '<a class="btn" href="/api/admin/export/' + tab + '">Export ' + esc(tab) + ' CSV</a>';
+    }
+
+    if (tab === 'contacts') {
+      var list = state.data.contacts || [];
+      if (!list.length) { panelEl.innerHTML = '<div class="empty">No contact enquiries yet.</div>'; return; }
+      panelEl.innerHTML = '<table><thead><tr><th>Date</th><th>From</th><th>Subject / Type</th><th>Message</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+        list.map(function (r) {
+          return '<tr><td>' + esc(r.created_at) + '</td><td><strong>' + esc(r.name) + '</strong><br><span class="sub">' + esc(r.email) + '</span></td><td><strong>' + esc(r.subject) + '</strong><br><span class="sub">' + esc(r.project_type || 'General') + '</span></td><td>' + esc(r.message) + '</td><td><select class="status" data-type="contact" data-id="' + r.id + '">' + statusSelect('contact', r.id, r.status) + '</select></td><td><button class="btn danger" data-del="contact" data-id="' + r.id + '">Delete</button></td></tr>';
+        }).join('') + '</tbody></table>';
+    } else if (tab === 'collaborations') {
+      var cols = state.data.collaborations || [];
+      if (!cols.length) { panelEl.innerHTML = '<div class="empty">No collaboration enquiries yet.</div>'; return; }
+      panelEl.innerHTML = '<table><thead><tr><th>Date</th><th>Client / Brand</th><th>Service &amp; Scope</th><th>Description</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+        cols.map(function (r) {
+          return '<tr><td>' + esc(r.created_at) + '</td><td><strong>' + esc(r.name) + '</strong><br><span class="sub">' + esc(r.email) + '</span><br><span class="sub">' + esc(r.company) + '</span></td><td><strong>' + esc(r.service_required) + '</strong><br><span class="sub">Budget: ' + esc(r.budget_range || '—') + ' | Timeline: ' + esc(r.timeline || '—') + '</span></td><td>' + esc(r.description) + '</td><td><select class="status" data-type="collaboration" data-id="' + r.id + '">' + statusSelect('collaboration', r.id, r.status) + '</select></td><td><button class="btn danger" data-del="collaboration" data-id="' + r.id + '">Delete</button></td></tr>';
+        }).join('') + '</tbody></table>';
+    } else if (tab === 'subscribers') {
+      var subs = state.data.subscribers || [];
+      if (!subs.length) { panelEl.innerHTML = '<div class="empty">No newsletter subscribers yet.</div>'; return; }
+      panelEl.innerHTML = '<table><thead><tr><th>Subscribed At</th><th>Email</th><th>Consent</th><th>Action</th></tr></thead><tbody>' +
+        subs.map(function (r) {
+          return '<tr><td>' + esc(r.created_at) + '</td><td>' + esc(r.email) + '</td><td>' + (r.consent ? 'Confirmed' : 'No') + '</td><td><button class="btn danger" data-del="subscriber" data-id="' + r.id + '">Delete</button></td></tr>';
+        }).join('') + '</tbody></table>';
+    } else if (tab === 'analytics') {
+      var projs = state.data.analytics.byProject || [];
+      if (!projs.length) { panelEl.innerHTML = '<div class="empty">No project analytics events recorded yet.</div>'; return; }
+      panelEl.innerHTML = '<table><thead><tr><th>Project</th><th>Detail Views</th><th>Live Demo Clicks</th><th>GitHub Clicks</th></tr></thead><tbody>' +
+        projs.map(function (r) {
+          return '<tr><td><strong>' + esc(r.project_name) + '</strong></td><td>' + esc(r.views) + '</td><td>' + esc(r.demo_clicks) + '</td><td>' + esc(r.github_clicks) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+  }
+
+  panelEl.addEventListener('change', async function (e) {
+    var sel = e.target.closest('select.status');
+    if (!sel) return;
+    try {
+      await api('/api/admin/enquiries/' + sel.dataset.type + '/' + sel.dataset.id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: sel.value })
+      });
+      await loadOverview();
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  panelEl.addEventListener('click', async function (e) {
+    var btn = e.target.closest('button[data-del]');
+    if (!btn) return;
+    if (!confirm('Delete this record permanently?')) return;
+    try {
+      await api('/api/admin/enquiries/' + btn.dataset.del + '/' + btn.dataset.id, { method: 'DELETE' });
+      await loadOverview();
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      state.tab = t.dataset.tab;
+      tabs.forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+      renderTab();
+    });
+  });
+
+  loginForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    loginMsg.textContent = '';
+    loginSubmit.disabled = true;
+    try {
+      var res = await api('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: loginForm.email.value,
+          password: loginForm.password.value
+        })
+      });
+      loginForm.reset();
+      showAuth(true, res.admin.email);
+      await loadOverview();
+    } catch (err) {
+      loginMsg.textContent = err.message;
+    } finally {
+      loginSubmit.disabled = false;
+    }
+  });
+
+  logoutBtn.addEventListener('click', async function () {
+    await api('/api/auth/logout', { method: 'POST' });
+    showAuth(false);
+  });
+
+  refreshBtn.addEventListener('click', loadOverview);
+
+  api('/api/auth/me')
+    .then(function (r) { showAuth(true, r.admin.email); return loadOverview(); })
+    .catch(function () { showAuth(false); });
+})();
+</script>
+</body>
+</html>

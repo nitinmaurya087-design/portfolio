@@ -1,0 +1,20 @@
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+
+# To proxy /api/* and /admin to your deployed backend without CORS issues,
+# uncomment and replace <BACKEND_ORIGIN> with your live backend URL:
+#
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://<BACKEND_ORIGIN>/api/:splat"
+#   status = 200
+#   force = true
+#
+# [[redirects]]
+#   from = "/admin"
+#   to = "https://<BACKEND_ORIGIN>/admin"
+#   status = 200
+#   force = true
