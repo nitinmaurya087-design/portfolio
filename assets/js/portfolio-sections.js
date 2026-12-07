@@ -1,49 +1,43 @@
 (function () {
   'use strict';
 
-  /* Client Reviews — Editorial Testimonial Slider (Illustrative Sample Reviews) */
+  /* Client Reviews — Clean 2-Column Editorial Testimonial Slider */
   var CLIENT_REVIEWS = [
     {
       name: 'Kabir Anand',
       affiliation: 'Website Design & Development · Illustrative Demo',
       quote: 'The site structure was thoughtfully planned from wireframe to launch. Every section feels intentional, and visitors can navigate key offerings without friction.',
-      photo: 'assets/reviews/review-1.jpg',
-      thumb: 'assets/reviews/review-1.jpg'
+      photo: 'assets/reviews/review-1.jpg'
     },
     {
       name: 'Rhea Malhotra',
       affiliation: 'Frontend UI & Responsive Design · Illustrative Demo',
       quote: 'Layouts adapted cleanly across desktop and mobile viewports. Typography, spacing, and interactive states stayed consistent even on smaller screens.',
-      photo: 'assets/reviews/review-2.jpg',
-      thumb: 'assets/reviews/review-2.jpg'
+      photo: 'assets/reviews/review-2.jpg'
     },
     {
       name: 'Neeraj Verma',
       affiliation: 'Creative Design & Visual Quality · Illustrative Demo',
       quote: 'The dark editorial aesthetic and subtle motion gave the project a distinct personality without overwhelming the content or slowing down the page.',
-      photo: 'assets/reviews/review-3.jpg',
-      thumb: 'assets/reviews/review-3.jpg'
+      photo: 'assets/reviews/review-3.jpg'
     },
     {
       name: 'Ananya Deshmukh',
       affiliation: 'Website Performance & UX · Illustrative Demo',
       quote: 'Pages load quickly and form interactions feel immediate. Validation and feedback states are clear, making the overall user flow effortless.',
-      photo: 'assets/reviews/review-4.jpg',
-      thumb: 'assets/reviews/review-4.jpg'
+      photo: 'assets/reviews/review-4.jpg'
     },
     {
       name: 'Siddharth Patel',
       affiliation: 'Automation & Technical Implementation · Illustrative Demo',
       quote: 'The backend APIs and automated workflow integration were cleanly structured. Enquiries are stored reliably and notifications fit right into the process.',
-      photo: 'assets/reviews/review-5.jpg',
-      thumb: 'assets/reviews/review-5.jpg'
+      photo: 'assets/reviews/review-5.jpg'
     },
     {
       name: 'Meera Kulkarni',
       affiliation: 'Collaboration & Communication · Illustrative Demo',
       quote: 'Clear updates at every milestone and quick iteration on feedback. Technical decisions were explained plainly, keeping the whole build on track.',
-      photo: 'assets/reviews/review-6.jpg',
-      thumb: 'assets/reviews/review-6.jpg'
+      photo: 'assets/reviews/review-6.jpg'
     }
   ];
 
@@ -66,11 +60,10 @@
 
   rvMount.innerHTML =
     '<div class="rv2-slider" id="rv2-slider" tabindex="0" aria-roledescription="carousel" aria-label="Sample Client Reviews">' +
-    '  <div class="rv2-left">' +
-    '    <div class="rv2-page-row"><span class="rv2-count" id="rv2-count">01 / ' + String(total).padStart(2, '0') + '</span><span class="rv2-vlabel">REVIEWS</span></div>' +
-    '    <div class="rv2-thumbs" id="rv2-thumbs" role="tablist" aria-label="Choose a sample review"></div>' +
+    '  <div class="rv2-center">' +
+    '    <span class="rv2-count" id="rv2-count">01 / ' + String(total).padStart(2, '0') + '</span>' +
+    '    <div class="rv2-img-inner" id="rv2-img-wrap"><img id="rv2-img" alt=""></div>' +
     '  </div>' +
-    '  <div class="rv2-center"><div class="rv2-img-inner" id="rv2-img-wrap"><img id="rv2-img" alt=""></div></div>' +
     '  <div class="rv2-right">' +
     '    <div class="rv2-text-inner" id="rv2-text-wrap">' +
     '      <span class="rv2-demo-pill">Sample Review · Illustrative Demo</span>' +
@@ -87,7 +80,6 @@
     '</div>';
 
   var sliderEl = document.getElementById('rv2-slider');
-  var thumbsEl = document.getElementById('rv2-thumbs');
   var imgWrap = document.getElementById('rv2-img-wrap');
   var textWrap = document.getElementById('rv2-text-wrap');
   var imgEl = document.getElementById('rv2-img');
@@ -96,26 +88,6 @@
   var quoteEl = document.getElementById('rv2-quote');
   var countEl = document.getElementById('rv2-count');
   var progEl = document.getElementById('rv2-progress');
-
-  var thumbBtns = CLIENT_REVIEWS.map(function (item, i) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'rv2-thumb';
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
-    b.setAttribute('aria-label', 'View sample review from ' + item.name);
-    var im = document.createElement('img');
-    im.src = item.thumb || item.photo;
-    im.alt = item.name;
-    im.loading = 'lazy';
-    b.appendChild(im);
-    b.addEventListener('click', function () {
-      paused = true;
-      go(i);
-    });
-    thumbsEl.appendChild(b);
-    return b;
-  });
 
   function applySlide(r) {
     imgEl.src = r.photo;
@@ -142,9 +114,6 @@
     } else {
       applySlide(r);
     }
-    thumbBtns.forEach(function (b, i) {
-      b.setAttribute('aria-selected', i === idx ? 'true' : 'false');
-    });
   }
 
   function go(nextIdx) {
