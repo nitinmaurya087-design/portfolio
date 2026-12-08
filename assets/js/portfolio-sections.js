@@ -1,45 +1,8 @@
 (function () {
   'use strict';
 
-  /* Client Reviews — Clean 2-Column Editorial Testimonial Slider */
-  var CLIENT_REVIEWS = [
-    {
-      name: 'Kabir Anand',
-      affiliation: 'Website Design & Development · Illustrative Demo',
-      quote: 'The site structure was thoughtfully planned from wireframe to launch. Every section feels intentional, and visitors can navigate key offerings without friction.',
-      photo: 'assets/reviews/review-1.jpg'
-    },
-    {
-      name: 'Rhea Malhotra',
-      affiliation: 'Frontend UI & Responsive Design · Illustrative Demo',
-      quote: 'Layouts adapted cleanly across desktop and mobile viewports. Typography, spacing, and interactive states stayed consistent even on smaller screens.',
-      photo: 'assets/reviews/review-2.jpg'
-    },
-    {
-      name: 'Neeraj Verma',
-      affiliation: 'Creative Design & Visual Quality · Illustrative Demo',
-      quote: 'The dark editorial aesthetic and subtle motion gave the project a distinct personality without overwhelming the content or slowing down the page.',
-      photo: 'assets/reviews/review-3.jpg'
-    },
-    {
-      name: 'Ananya Deshmukh',
-      affiliation: 'Website Performance & UX · Illustrative Demo',
-      quote: 'Pages load quickly and form interactions feel immediate. Validation and feedback states are clear, making the overall user flow effortless.',
-      photo: 'assets/reviews/review-4.jpg'
-    },
-    {
-      name: 'Siddharth Patel',
-      affiliation: 'Automation & Technical Implementation · Illustrative Demo',
-      quote: 'The backend APIs and automated workflow integration were cleanly structured. Enquiries are stored reliably and notifications fit right into the process.',
-      photo: 'assets/reviews/review-5.jpg'
-    },
-    {
-      name: 'Meera Kulkarni',
-      affiliation: 'Collaboration & Communication · Illustrative Demo',
-      quote: 'Clear updates at every milestone and quick iteration on feedback. Technical decisions were explained plainly, keeping the whole build on track.',
-      photo: 'assets/reviews/review-6.jpg'
-    }
-  ];
+  /* Feedback / Client Reviews — Empty until verified client feedback is published */
+  var CLIENT_REVIEWS = [];
 
   var rvMount = document.getElementById('rv2-mount');
   if (!rvMount) return;
@@ -47,8 +10,8 @@
   if (!CLIENT_REVIEWS.length) {
     rvMount.innerHTML =
       '<div class="rv2-empty" role="status">' +
-      '  <h3>Client stories coming soon.</h3>' +
-      '  <p>Verified client testimonials and authorized photographs will appear here once published.</p>' +
+      '  <h3>Feedback coming soon.</h3>' +
+      '  <p>Verified client feedback and project notes will appear here once published.</p>' +
       '</div>';
     return;
   }

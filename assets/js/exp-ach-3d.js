@@ -12,7 +12,7 @@
         num: '01',
         role: 'Data Analyst Intern',
         org: 'Bluestock Fintech',
-        meta: 'Remote · Part-time · Dates editable',
+        meta: 'Remote · Part-time',
         points: [
           'Exposure to data analysis workflows in a fintech environment.',
           'Worked with structured data-related tasks and developed analytical thinking and problem-solving skills.',

@@ -29,7 +29,10 @@
     chatgpt: '<svg viewBox="0 0 24 24" fill="none" stroke="#10A37F" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 3.5M12 12l-6 3.5"/></svg>',
     claude: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#D97757"/><path stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="M12 6v12M6 12h12M7.8 7.8l8.4 8.4M16.2 7.8l-8.4 8.4"/></svg>',
     gemini: '<svg viewBox="0 0 24 24"><path fill="#60A5FA" d="M12 2c1.4 5.2 4.8 8.6 10 10-5.2 1.4-8.6 4.8-10 10-1.4-5.2-4.8-8.6-10-10 5.2-1.4 8.6-4.8 10-10z"/></svg>',
-    n8n: '<svg viewBox="0 0 24 24" fill="none" stroke="#EA4B71" stroke-width="1.8"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="18" cy="17" r="2.2"/><path d="M8.2 12h3.3l4.3-4.2M11.5 12l4.3 4.2"/></svg>'
+    n8n: '<svg viewBox="0 0 24 24" fill="none" stroke="#EA4B71" stroke-width="1.8"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="18" cy="17" r="2.2"/><path d="M8.2 12h3.3l4.3-4.2M11.5 12l4.3 4.2"/></svg>',
+    aiAgents: '<svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="4"/><circle cx="9" cy="12" r="1.4" fill="#A78BFA"/><circle cx="15" cy="12" r="1.4" fill="#A78BFA"/><path d="M12 3v3M8 18v2M16 18v2"/></svg>',
+    apiInt: '<svg viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3"/><path d="M16 7h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-3"/><path d="M8 12h8"/></svg>',
+    uiux: '<svg viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/></svg>'
   };
 
   var ORBITS = [
@@ -38,12 +41,12 @@
       dir: 'cw',
       dur: '15s',
       items: [
-        { name: 'HTML5', cat: 'Programming & Development', icon: 'html5' },
-        { name: 'CSS3', cat: 'Programming & Development', icon: 'css3' },
-        { name: 'JavaScript', cat: 'Programming & Development', icon: 'js' },
-        { name: 'React.js', cat: 'Programming & Development', icon: 'react' },
-        { name: 'Figma', cat: 'Frontend & Creative Tools', icon: 'figma' },
-        { name: 'Tailwind CSS', cat: 'Frontend & Creative Tools', icon: 'tailwind' }
+        { name: 'HTML', cat: 'Frontend Development', icon: 'html5' },
+        { name: 'CSS', cat: 'Frontend Development', icon: 'css3' },
+        { name: 'JavaScript', cat: 'Frontend Development', icon: 'js' },
+        { name: 'React', cat: 'Frontend Development', icon: 'react' },
+        { name: 'Tailwind CSS', cat: 'Frontend Development', icon: 'tailwind' },
+        { name: 'Figma', cat: 'Design', icon: 'figma' }
       ]
     },
     {
@@ -51,14 +54,12 @@
       dir: 'ccw',
       dur: '23s',
       items: [
-        { name: 'Node.js', cat: 'Programming & Development', icon: 'node' },
-        { name: 'Express.js', cat: 'Database', icon: 'express' },
-        { name: 'MongoDB', cat: 'Database', icon: 'mongo' },
-        { name: 'MySQL', cat: 'Database', icon: 'mysql' },
-        { name: 'PostgreSQL', cat: 'Database', icon: 'pg' },
-        { name: 'Java', cat: 'Programming & Development', icon: 'java' },
-        { name: 'C', cat: 'Programming & Development', icon: 'c' },
-        { name: 'C++', cat: 'Programming & Development', icon: 'cpp' }
+        { name: 'Node.js', cat: 'Backend Development', icon: 'node' },
+        { name: 'Express.js', cat: 'Backend Development', icon: 'express' },
+        { name: 'Java', cat: 'Backend Development', icon: 'java' },
+        { name: 'Spring Boot', cat: 'Backend Development', icon: 'spring' },
+        { name: 'REST APIs', cat: 'Backend Development', icon: 'api' },
+        { name: 'UI/UX', cat: 'Design', icon: 'uiux' }
       ]
     },
     {
@@ -66,36 +67,36 @@
       dir: 'cw',
       dur: '32s',
       items: [
-        { name: 'Spring Boot', cat: 'Database', icon: 'spring' },
-        { name: 'REST APIs', cat: 'Programming & Development', icon: 'api' },
-        { name: 'GSAP', cat: 'Frontend & Creative Tools', icon: 'gsap' },
-        { name: 'Canva', cat: 'Frontend & Creative Tools', icon: 'canva' },
-        { name: 'CapCut', cat: 'Frontend & Creative Tools', icon: 'capcut' },
-        { name: 'DaVinci Resolve', cat: 'Frontend & Creative Tools', icon: 'davinci' },
-        { name: 'ChatGPT', cat: 'AI & Productivity', icon: 'chatgpt' },
-        { name: 'Claude', cat: 'AI & Productivity', icon: 'claude' },
-        { name: 'Gemini', cat: 'AI & Productivity', icon: 'gemini' },
-        { name: 'n8n', cat: 'AI & Productivity', icon: 'n8n' }
+        { name: 'MySQL', cat: 'Database', icon: 'mysql' },
+        { name: 'MongoDB', cat: 'Database', icon: 'mongo' },
+        { name: 'PostgreSQL', cat: 'Database', icon: 'pg' },
+        { name: 'n8n', cat: 'AI & Automation', icon: 'n8n' },
+        { name: 'AI Agents', cat: 'AI & Automation', icon: 'aiAgents' },
+        { name: 'API Integrations', cat: 'AI & Automation', icon: 'apiInt' }
       ]
     }
   ];
 
   var CATEGORIES = [
     {
-      title: 'Programming & Development',
-      skills: ['HTML5', 'CSS3', 'JavaScript', 'React.js', 'Node.js', 'Express.js', 'Java', 'C', 'C++', 'REST APIs']
+      title: 'Frontend Development',
+      skills: ['HTML', 'CSS', 'JavaScript', 'React', 'Tailwind CSS']
+    },
+    {
+      title: 'Backend Development',
+      skills: ['Node.js', 'Express.js', 'Java', 'Spring Boot', 'REST APIs']
     },
     {
       title: 'Database',
-      skills: ['MongoDB', 'MySQL', 'PostgreSQL', 'Express.js', 'Spring Boot']
+      skills: ['MySQL', 'MongoDB', 'PostgreSQL']
     },
     {
-      title: 'Frontend & Creative Tools',
-      skills: ['Figma', 'Tailwind CSS', 'GSAP', 'Canva', 'CapCut', 'DaVinci Resolve']
+      title: 'AI & Automation',
+      skills: ['n8n', 'AI Agents', 'API Integrations']
     },
     {
-      title: 'AI & Productivity',
-      skills: ['ChatGPT', 'Claude', 'Gemini', 'n8n']
+      title: 'Design',
+      skills: ['Figma', 'UI/UX']
     }
   ];
 
@@ -105,7 +106,7 @@
   var topbar = document.createElement('div');
   topbar.className = 'su-topbar';
   topbar.innerHTML =
-    '<span class="su-kicker">Unified 3D Skills Universe · 24 Technologies</span>' +
+    '<span class="su-kicker">Unified 3D Skills Universe · 18 Technologies</span>' +
     '<span class="su-active-pill" id="su-pill" aria-live="polite">Hover or tap any orbiting skill</span>';
   var pill = topbar.querySelector('#su-pill');
 
